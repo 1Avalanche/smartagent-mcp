@@ -1,0 +1,10 @@
+services:
+  github-mcp-server:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      GITHUB_TOKEN: ${GITHUB_TOKEN}
+      MCP_TRANSPORT_MODE: HTTP
+      MCP_HTTP_PORT: 8080
+    restart: unless-stopped
