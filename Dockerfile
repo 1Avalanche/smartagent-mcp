@@ -1,17 +1,22 @@
-FROM eclipse-temurin:17-jdk-alpine AS builder
-
-WORKDIR /build
-COPY gradlew settings.gradle.kts build.gradle.kts ./
-COPY gradle ./gradle
-COPY src ./src
-
-RUN ./gradlew installDist --no-daemon -q
-
-FROM eclipse-temurin:17-jre-alpine
+# --- build stage ---
+FROM gradle:8.13-jdk21 AS builder
 
 WORKDIR /app
-COPY --from=builder /build/build/install/github-mcp-server ./
+
+COPY . .
+
+RUN gradle installDist --no-daemon
+
+# --- runtime stage ---
+FROM eclipse-temurin:21-jre
+
+WORKDIR /app
+
+COPY --from=builder /app/build/install/github-mcp-server /app
+
+ENV MCP_TRANSPORT_MODE=HTTP
+ENV MCP_HTTP_PORT=8080
 
 EXPOSE 8080
 
-ENTRYPOINT ["./bin/github-mcp-server"]
+CMD ["bin/github-mcp-server"]
