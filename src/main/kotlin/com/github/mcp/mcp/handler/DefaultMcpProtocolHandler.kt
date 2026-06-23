@@ -57,7 +57,7 @@ class DefaultMcpProtocolHandler(
             McpToolDefinition(
                 name = tool.name,
                 description = tool.description,
-                inputSchema = ToolParameterMapper.toInputSchema(tool.parameters),
+                inputSchema = ToolSchemaBuilder.buildInputSchema(tool),
             )
         }
         return successResponse(request.id, json.encodeToJsonElement(McpToolsListResult(definitions)))
