@@ -8,7 +8,17 @@ import com.github.mcp.github.service.GitHubRepositoryServiceImpl
 import com.github.mcp.mcp.handler.DefaultMcpProtocolHandler
 import com.github.mcp.mcp.registry.DefaultToolRegistry
 import com.github.mcp.server.McpServer
+import com.github.mcp.reminder.notifier.LoggingReminderNotifier
+import com.github.mcp.reminder.notifier.ReminderNotifier
+import com.github.mcp.reminder.repository.SQLiteReminderRepository
+import com.github.mcp.reminder.scheduler.ReminderScheduler
+import com.github.mcp.reminder.service.ReminderServiceImpl
+import com.github.mcp.telegram.TelegramClient
+import com.github.mcp.telegram.TelegramReminderNotifier
 import com.github.mcp.tool.issues.ListIssuesTool
+import com.github.mcp.tool.reminders.CreateReminderTool
+import com.github.mcp.tool.reminders.GetReminderSummaryTool
+import com.github.mcp.tool.reminders.ListPendingRemindersTool
 import com.github.mcp.tool.repos.GetRepositoryTool
 import com.github.mcp.tool.repos.ListRepositoriesTool
 import com.github.mcp.transport.http.HttpTransport
@@ -27,6 +37,7 @@ fun main() {
     val configLoader = ConfigLoader()
     val githubConfig = configLoader.loadGitHubConfig()
     val serverConfig = configLoader.loadServerConfig()
+    val databaseConfig = configLoader.loadDatabaseConfig()
 
     val httpClient = HttpClient(CIO)
     val githubHttpClient = KtorGitHubHttpClient(githubConfig, httpClient)
@@ -34,17 +45,34 @@ fun main() {
     val repositoryService = GitHubRepositoryServiceImpl(githubHttpClient)
     val issueService = GitHubIssueServiceImpl(githubHttpClient)
 
+    val reminderRepository = SQLiteReminderRepository(databaseConfig.dbPath)
+    val reminderService = ReminderServiceImpl(reminderRepository)
+
     val registry = DefaultToolRegistry()
     registry.register(ListRepositoriesTool(repositoryService))
     registry.register(GetRepositoryTool(repositoryService))
     registry.register(ListIssuesTool(issueService))
+    registry.register(CreateReminderTool(reminderService))
+    registry.register(ListPendingRemindersTool(reminderService))
+    registry.register(GetReminderSummaryTool(reminderService))
 
     log.info("Registered {} tools: {}", registry.listTools().size, registry.listTools().map { it.name })
     log.info("Transport mode: {}", serverConfig.transportMode)
 
     val handler = DefaultMcpProtocolHandler(registry)
 
+    val telegramConfig = configLoader.loadTelegramConfig()
+    val notifier: ReminderNotifier = if (telegramConfig.token.isNotBlank()) {
+        log.info("Telegram notifier active")
+        TelegramReminderNotifier(TelegramClient(telegramConfig, httpClient))
+    } else {
+        log.warn("TELEGRAM_BOT_TOKEN not set — falling back to LoggingReminderNotifier")
+        LoggingReminderNotifier()
+    }
+    val scheduler = ReminderScheduler(reminderService, notifier)
+
     runBlocking {
+        scheduler.start(this)
         when (serverConfig.transportMode) {
             TransportMode.STDIO -> {
                 McpServer(StdioTransport(), handler, registry).start()

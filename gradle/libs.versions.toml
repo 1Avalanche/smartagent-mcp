@@ -9,6 +9,7 @@ logback            = "1.5.18"
 slf4j              = "2.0.17"
 junit5             = "5.12.2"
 mockk              = "1.14.2"
+sqlite-jdbc        = "3.47.1.0"
 
 [libraries]
 kotlin-stdlib                     = { module = "org.jetbrains.kotlin:kotlin-stdlib",                               version.ref = "kotlin" }
@@ -33,6 +34,7 @@ junit5-params                     = { module = "org.junit.jupiter:junit-jupiter-
 junit5-engine                     = { module = "org.junit.jupiter:junit-jupiter-engine",                          version.ref = "junit5" }
 junit-platform-launcher           = { module = "org.junit.platform:junit-platform-launcher",                      version = "1.12.2" }
 mockk                             = { module = "io.mockk:mockk",                                                  version.ref = "mockk" }
+sqlite-jdbc                       = { module = "org.xerial:sqlite-jdbc",                                             version.ref = "sqlite-jdbc" }
 
 [plugins]
 kotlin-jvm           = { id = "org.jetbrains.kotlin.jvm",                    version.ref = "kotlin" }

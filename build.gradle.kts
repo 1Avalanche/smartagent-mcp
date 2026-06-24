@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.sse)
+    implementation(libs.sqlite.jdbc)
 
     testImplementation(libs.junit5.api)
     testImplementation(libs.junit5.params)
@@ -46,4 +47,5 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    jvmArgs("-Xmx512m")
 }

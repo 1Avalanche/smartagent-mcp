@@ -1,9 +1,19 @@
 package com.github.mcp.config
 
+import com.github.mcp.telegram.TelegramConfig
+
 class ConfigLoader {
 
     fun loadGitHubConfig(): GitHubConfig = GitHubConfig(
         token = System.getenv("GITHUB_TOKEN").orEmpty(),
+    )
+
+    fun loadTelegramConfig(): TelegramConfig = TelegramConfig(
+        token = System.getenv("TELEGRAM_BOT_TOKEN").orEmpty(),
+    )
+
+    fun loadDatabaseConfig(): DatabaseConfig = DatabaseConfig(
+        dbPath = System.getenv("DB_PATH") ?: "reminders.db",
     )
 
     fun loadServerConfig(): ServerConfig = ServerConfig(
