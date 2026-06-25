@@ -72,6 +72,17 @@ class SQLiteDocumentRepository(
         }
     }
 
+    override suspend fun deleteById(id: String): Boolean = withContext(ioContext) {
+        mutex.withLock {
+            connection.prepareStatement("DELETE FROM documents WHERE id = ?").use { stmt ->
+                stmt.setString(1, id)
+                val affected = stmt.executeUpdate()
+                log.debug("Deleted document id={} affected={}", id, affected)
+                affected > 0
+            }
+        }
+    }
+
     override suspend fun listAll(): List<Document> = withContext(ioContext) {
         mutex.withLock {
             connection.prepareStatement(

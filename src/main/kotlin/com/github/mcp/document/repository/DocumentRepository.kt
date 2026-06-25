@@ -6,4 +6,5 @@ interface DocumentRepository {
     suspend fun save(document: Document): Document
     suspend fun findById(id: String): Document?
     suspend fun listAll(): List<Document>
+    suspend fun deleteById(id: String): Boolean
 }
