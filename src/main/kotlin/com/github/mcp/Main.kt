@@ -17,6 +17,8 @@ import com.github.mcp.telegram.TelegramClient
 import com.github.mcp.telegram.TelegramReminderNotifier
 import com.github.mcp.tool.issues.ListIssuesTool
 import com.github.mcp.tool.reminders.CreateReminderTool
+import com.github.mcp.tool.reminders.DebugReminderTool
+import com.github.mcp.tool.reminders.DebugRemindersTool
 import com.github.mcp.tool.reminders.GetReminderSummaryTool
 import com.github.mcp.tool.reminders.ListPendingRemindersTool
 import com.github.mcp.tool.repos.GetRepositoryTool
@@ -55,6 +57,8 @@ fun main() {
     registry.register(CreateReminderTool(reminderService))
     registry.register(ListPendingRemindersTool(reminderService))
     registry.register(GetReminderSummaryTool(reminderService))
+    registry.register(DebugRemindersTool(reminderService))
+    registry.register(DebugReminderTool(reminderService))
 
     log.info("Registered {} tools: {}", registry.listTools().size, registry.listTools().map { it.name })
     log.info("Transport mode: {}", serverConfig.transportMode)

@@ -185,4 +185,31 @@ class SQLiteReminderRepositoryTest {
 
         assertTrue(pending.isEmpty())
     }
+
+    @Test
+    fun `countSent returns zero when no reminders`() = runTest {
+        assertEquals(0, repository.countSent())
+    }
+
+    @Test
+    fun `countSent returns number of SENT reminders only`() = runTest {
+        val r1 = repository.save(reminder(text = "one"))
+        val r2 = repository.save(reminder(text = "two"))
+        repository.save(reminder(text = "three"))
+        repository.markSent(r1.id)
+        repository.markSent(r2.id)
+
+        assertEquals(2, repository.countSent())
+    }
+
+    @Test
+    fun `countPending and countSent sum to total reminders`() = runTest {
+        val r1 = repository.save(reminder(text = "a"))
+        repository.save(reminder(text = "b"))
+        repository.save(reminder(text = "c"))
+        repository.markSent(r1.id)
+
+        assertEquals(2, repository.countPending())
+        assertEquals(1, repository.countSent())
+    }
 }

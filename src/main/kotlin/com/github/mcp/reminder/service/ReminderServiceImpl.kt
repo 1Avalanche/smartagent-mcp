@@ -27,6 +27,8 @@ class ReminderServiceImpl(
         }
     }
 
+    override suspend fun findById(id: Long): Reminder? = repository.findById(id)
+
     override suspend fun getPendingReminders(): List<Reminder> = repository.listPending()
 
     override suspend fun getDueReminders(now: Instant): List<Reminder> = repository.findDueReminders(now)
@@ -35,4 +37,8 @@ class ReminderServiceImpl(
         repository.markSent(id)
         log.debug("Marked reminder {} as sent", id)
     }
+
+    override suspend fun countPending(): Int = repository.countPending()
+
+    override suspend fun countSent(): Int = repository.countSent()
 }

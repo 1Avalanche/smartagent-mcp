@@ -120,4 +120,24 @@ class ReminderServiceImplTest {
 
         coVerify(exactly = 1) { repository.markSent(5L) }
     }
+
+    @Test
+    fun `countPending delegates to repository countPending`() = runTest {
+        coEvery { repository.countPending() } returns 4
+
+        val result = service.countPending()
+
+        assertEquals(4, result)
+        coVerify(exactly = 1) { repository.countPending() }
+    }
+
+    @Test
+    fun `countSent delegates to repository countSent`() = runTest {
+        coEvery { repository.countSent() } returns 9
+
+        val result = service.countSent()
+
+        assertEquals(9, result)
+        coVerify(exactly = 1) { repository.countSent() }
+    }
 }

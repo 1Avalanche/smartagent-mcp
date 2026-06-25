@@ -77,11 +77,17 @@ class SQLiteReminderRepository(
 
     override suspend fun findDueReminders(now: Instant): List<Reminder> = withContext(ioContext) {
         mutex.withLock {
+            log.info("getDueReminders(now={})", now)
             connection.prepareStatement(
                 "SELECT * FROM reminders WHERE status = 'PENDING' AND execute_at <= ? ORDER BY execute_at ASC",
             ).use { stmt ->
                 stmt.setLong(1, now.toEpochMilli())
-                stmt.executeQuery().use { rs -> rs.toReminderList() }
+                stmt.executeQuery().use { rs ->
+                    val result = rs.toReminderList()
+                    log.info("getDueReminders returned {} reminders", result.size)
+                    log.info("Due reminder ids={}", result.map { it.id })
+                    result
+                }
             }
         }
     }
@@ -91,7 +97,7 @@ class SQLiteReminderRepository(
             connection.prepareStatement("UPDATE reminders SET status = 'SENT' WHERE id = ?").use { stmt ->
                 stmt.setLong(1, id)
                 stmt.executeUpdate()
-                log.debug("Marked reminder {} as SENT", id)
+                log.info("Marked reminder {} as SENT", id)
             }
         }
     }
@@ -99,6 +105,16 @@ class SQLiteReminderRepository(
     override suspend fun countPending(): Int = withContext(ioContext) {
         mutex.withLock {
             connection.prepareStatement("SELECT COUNT(*) FROM reminders WHERE status = 'PENDING'").use { stmt ->
+                stmt.executeQuery().use { rs ->
+                    if (rs.next()) rs.getInt(1) else 0
+                }
+            }
+        }
+    }
+
+    override suspend fun countSent(): Int = withContext(ioContext) {
+        mutex.withLock {
+            connection.prepareStatement("SELECT COUNT(*) FROM reminders WHERE status = 'SENT'").use { stmt ->
                 stmt.executeQuery().use { rs ->
                     if (rs.next()) rs.getInt(1) else 0
                 }

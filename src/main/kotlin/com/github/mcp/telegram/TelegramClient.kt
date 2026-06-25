@@ -20,19 +20,19 @@ class TelegramClient(
 
     suspend fun sendMessage(chatId: Long, text: String) {
         val url = "${config.baseUrl}sendMessage"
-        log.debug("Telegram sendMessage chatId={}", chatId)
+        log.info("Telegram sendMessage request. chatId={}", chatId)
 
         try {
             val response = httpClient.post(url) {
                 contentType(ContentType.Application.Json)
                 setBody(buildBody(chatId, text))
             }
+            val body = response.bodyAsText()
             if (!response.status.isSuccess()) {
-                val body = response.bodyAsText()
-                log.error("Telegram API error: status={} response={}", response.status, body)
+                log.error("Telegram sendMessage failed. code={} body={}", response.status.value, body)
                 throw TelegramApiException("Telegram API returned ${response.status.value}: $body")
             }
-            log.debug("Telegram message delivered chatId={}", chatId)
+            log.info("Telegram sendMessage success. code={} body={}", response.status.value, body)
         } catch (e: CancellationException) {
             throw e
         } catch (e: TelegramApiException) {
