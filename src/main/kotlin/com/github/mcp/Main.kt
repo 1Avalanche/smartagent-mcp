@@ -27,6 +27,8 @@ import com.github.mcp.document.repository.SQLiteDocumentRepository
 import com.github.mcp.document.service.DocumentServiceImpl
 import com.github.mcp.tool.web.ExtractTextTool
 import com.github.mcp.tool.web.FetchUrlTool
+import com.github.mcp.tool.web.GetSavedDocumentTool
+import com.github.mcp.tool.web.ListSavedDocumentsTool
 import com.github.mcp.tool.web.SaveDocumentTool
 import com.github.mcp.transport.http.HttpTransport
 import com.github.mcp.transport.stdio.StdioTransport
@@ -71,6 +73,8 @@ fun main() {
     registry.register(FetchUrlTool(webHttpClient))
     registry.register(ExtractTextTool())
     registry.register(SaveDocumentTool(documentService))
+    registry.register(ListSavedDocumentsTool(documentService))
+    registry.register(GetSavedDocumentTool(documentService))
 
     log.info("Registered {} tools: {}", registry.listTools().size, registry.listTools().map { it.name })
     log.info("Transport mode: {}", serverConfig.transportMode)

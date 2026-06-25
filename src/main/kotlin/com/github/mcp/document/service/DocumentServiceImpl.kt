@@ -27,4 +27,6 @@ class DocumentServiceImpl(
     }
 
     override suspend fun findById(id: String): Document? = repository.findById(id)
+
+    override suspend fun listDocuments(): List<Document> = repository.listAll()
 }

@@ -72,6 +72,20 @@ class SQLiteDocumentRepository(
         }
     }
 
+    override suspend fun listAll(): List<Document> = withContext(ioContext) {
+        mutex.withLock {
+            connection.prepareStatement(
+                "SELECT * FROM documents ORDER BY created_at DESC"
+            ).use { stmt ->
+                stmt.executeQuery().use { rs ->
+                    val result = mutableListOf<Document>()
+                    while (rs.next()) result.add(rs.toDocument())
+                    result
+                }
+            }
+        }
+    }
+
     private fun ResultSet.toDocument() = Document(
         id = getString("id"),
         url = getString("url"),
