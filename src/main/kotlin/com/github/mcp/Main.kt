@@ -23,6 +23,7 @@ import com.github.mcp.tool.reminders.GetReminderSummaryTool
 import com.github.mcp.tool.reminders.ListPendingRemindersTool
 import com.github.mcp.tool.repos.GetRepositoryTool
 import com.github.mcp.tool.repos.ListRepositoriesTool
+import com.github.mcp.tool.web.ExtractTextTool
 import com.github.mcp.tool.web.FetchUrlTool
 import com.github.mcp.transport.http.HttpTransport
 import com.github.mcp.transport.stdio.StdioTransport
@@ -63,6 +64,7 @@ fun main() {
     registry.register(DebugRemindersTool(reminderService))
     registry.register(DebugReminderTool(reminderService))
     registry.register(FetchUrlTool(webHttpClient))
+    registry.register(ExtractTextTool())
 
     log.info("Registered {} tools: {}", registry.listTools().size, registry.listTools().map { it.name })
     log.info("Transport mode: {}", serverConfig.transportMode)

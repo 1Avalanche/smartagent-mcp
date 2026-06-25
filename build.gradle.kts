@@ -34,6 +34,7 @@ dependencies {
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.sse)
     implementation(libs.sqlite.jdbc)
+    implementation(libs.jsoup)
 
     testImplementation(libs.junit5.api)
     testImplementation(libs.junit5.params)
