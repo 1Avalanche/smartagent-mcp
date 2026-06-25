@@ -23,8 +23,11 @@ import com.github.mcp.tool.reminders.GetReminderSummaryTool
 import com.github.mcp.tool.reminders.ListPendingRemindersTool
 import com.github.mcp.tool.repos.GetRepositoryTool
 import com.github.mcp.tool.repos.ListRepositoriesTool
+import com.github.mcp.document.repository.SQLiteDocumentRepository
+import com.github.mcp.document.service.DocumentServiceImpl
 import com.github.mcp.tool.web.ExtractTextTool
 import com.github.mcp.tool.web.FetchUrlTool
+import com.github.mcp.tool.web.SaveDocumentTool
 import com.github.mcp.transport.http.HttpTransport
 import com.github.mcp.transport.stdio.StdioTransport
 import io.ktor.client.HttpClient
@@ -52,6 +55,8 @@ fun main() {
     val issueService = GitHubIssueServiceImpl(githubHttpClient)
 
     val reminderRepository = SQLiteReminderRepository(databaseConfig.dbPath)
+    val documentRepository = SQLiteDocumentRepository(databaseConfig.dbPath)
+    val documentService = DocumentServiceImpl(documentRepository)
     val reminderService = ReminderServiceImpl(reminderRepository)
 
     val registry = DefaultToolRegistry()
@@ -65,6 +70,7 @@ fun main() {
     registry.register(DebugReminderTool(reminderService))
     registry.register(FetchUrlTool(webHttpClient))
     registry.register(ExtractTextTool())
+    registry.register(SaveDocumentTool(documentService))
 
     log.info("Registered {} tools: {}", registry.listTools().size, registry.listTools().map { it.name })
     log.info("Transport mode: {}", serverConfig.transportMode)
