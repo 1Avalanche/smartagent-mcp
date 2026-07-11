@@ -2,9 +2,6 @@ package com.github.mcp
 
 import com.github.mcp.config.ConfigLoader
 import com.github.mcp.config.TransportMode
-import com.github.mcp.github.client.KtorGitHubHttpClient
-import com.github.mcp.github.service.GitHubIssueServiceImpl
-import com.github.mcp.github.service.GitHubRepositoryServiceImpl
 import com.github.mcp.mcp.handler.DefaultMcpProtocolHandler
 import com.github.mcp.mcp.registry.DefaultToolRegistry
 import com.github.mcp.server.McpServer
@@ -15,14 +12,11 @@ import com.github.mcp.reminder.scheduler.ReminderScheduler
 import com.github.mcp.reminder.service.ReminderServiceImpl
 import com.github.mcp.telegram.TelegramClient
 import com.github.mcp.telegram.TelegramReminderNotifier
-import com.github.mcp.tool.issues.ListIssuesTool
 import com.github.mcp.tool.reminders.CreateReminderTool
 import com.github.mcp.tool.reminders.DebugReminderTool
 import com.github.mcp.tool.reminders.DebugRemindersTool
 import com.github.mcp.tool.reminders.GetReminderSummaryTool
 import com.github.mcp.tool.reminders.ListPendingRemindersTool
-import com.github.mcp.tool.repos.GetRepositoryTool
-import com.github.mcp.tool.repos.ListRepositoriesTool
 import com.github.mcp.document.repository.SQLiteDocumentRepository
 import com.github.mcp.document.service.DocumentServiceImpl
 import com.github.mcp.tool.web.ExtractTextTool
@@ -43,19 +37,14 @@ import org.slf4j.LoggerFactory
 private val log = LoggerFactory.getLogger("com.github.mcp.Main")
 
 fun main() {
-    log.info("GitHub MCP Server starting")
+    log.info("MCP Server starting")
 
     val configLoader = ConfigLoader()
-    val githubConfig = configLoader.loadGitHubConfig()
     val serverConfig = configLoader.loadServerConfig()
     val databaseConfig = configLoader.loadDatabaseConfig()
 
     val httpClient = HttpClient(CIO)
     val webHttpClient = HttpClient(CIO) { install(HttpRedirect) }
-    val githubHttpClient = KtorGitHubHttpClient(githubConfig, httpClient)
-
-    val repositoryService = GitHubRepositoryServiceImpl(githubHttpClient)
-    val issueService = GitHubIssueServiceImpl(githubHttpClient)
 
     val reminderRepository = SQLiteReminderRepository(databaseConfig.dbPath)
     val documentRepository = SQLiteDocumentRepository(databaseConfig.dbPath)
@@ -63,9 +52,6 @@ fun main() {
     val reminderService = ReminderServiceImpl(reminderRepository)
 
     val registry = DefaultToolRegistry()
-    registry.register(ListRepositoriesTool(repositoryService))
-    registry.register(GetRepositoryTool(repositoryService))
-    registry.register(ListIssuesTool(issueService))
     registry.register(CreateReminderTool(reminderService))
     registry.register(ListPendingRemindersTool(reminderService))
     registry.register(GetReminderSummaryTool(reminderService))
@@ -115,5 +101,5 @@ fun main() {
 
     httpClient.close()
     webHttpClient.close()
-    log.info("GitHub MCP Server stopped")
+    log.info("MCP Server stopped")
 }
